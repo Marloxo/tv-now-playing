@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- Install with Homebrew: `brew install --cask marloxo/tap/tv-now-playing` (installs adb too).
+- The app now sets up its own login item on first launch, wherever it is installed.
+
 ## 1.0.0
 
 First release.

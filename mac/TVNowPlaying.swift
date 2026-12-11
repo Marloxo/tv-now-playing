@@ -162,7 +162,29 @@ final class Helper: NSObject, NSApplicationDelegate {
         on(cmds.changePlaybackPositionCommand) { e in
             "seek \(Int(((e as? MPChangePlaybackPositionCommandEvent)?.positionTime ?? 0) * 1000))"
         }
-        if CommandLine.arguments.contains("--demo") { demo() } else { connect() }
+        if CommandLine.arguments.contains("--demo") { demo() } else { installLoginItem(); connect() }
+    }
+
+    /// Starts the app at every login, and again if it quits, from wherever it is installed (Homebrew or
+    /// install.sh): writes the LaunchAgent once, and again when the app has moved. launchd starts it through
+    /// `open`, because macOS Now Playing ignored the app when launchd ran its binary directly.
+    func installLoginItem() {
+        let agent = NSHomeDirectory() + "/Library/LaunchAgents/local.tvnowplaying.plist"
+        let plist: [String: Any] = [
+            "Label": "local.tvnowplaying",
+            "ProgramArguments": ["/usr/bin/open", "-W", Bundle.main.bundlePath],
+            "RunAtLoad": true,
+            "KeepAlive": true,
+        ]
+        let domain = "gui/\(getuid())"
+        let loaded = !run("/bin/launchctl", ["print", "\(domain)/local.tvnowplaying"], timeout: 5).isEmpty
+        if loaded, let old = NSDictionary(contentsOfFile: agent), old.isEqual(to: plist) { return }
+        try? FileManager.default.createDirectory(atPath: (agent as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
+        guard (plist as NSDictionary).write(toFile: agent, atomically: true) else { return }
+        DispatchQueue.global().async {
+            run("/bin/launchctl", ["bootout", "\(domain)/local.tvnowplaying"])
+            run("/bin/launchctl", ["bootstrap", domain, agent])
+        }
     }
 
     /// `--demo`: a sample movie with drawn artwork and no TV, for screenshots and for trying the island.

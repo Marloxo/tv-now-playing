@@ -8,7 +8,7 @@
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>LSUIElement</key><true/>
 <key>CFBundleIconFile</key><string>AppIcon</string>
-<key>CFBundleShortVersionString</key><string>1.0.0</string>
+<key>CFBundleShortVersionString</key><string>1.0.1</string>
 <key>LSMinimumSystemVersion</key><string>27.0</string>
 <key>NSLocalNetworkUsageDescription</key><string>Finds your Android TV on the local network and connects to it over adb.</string>
 <key>NSBonjourServices</key><array><string>_androidtvremote2._tcp</string></array>

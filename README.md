@@ -47,6 +47,18 @@ remote for the TV.
 
 ## Install
 
+### Homebrew
+
+```
+brew tap marloxo/tap
+brew trust marloxo/tap
+brew install --cask marloxo/tap/tv-now-playing
+open -a "TV Now Playing"
+```
+
+This also installs adb. Open the app once; after that it starts by itself at every login.
+(`brew trust` is Homebrew's one-time approval for casks from a third-party tap.)
+
 ### Download
 
 1. Download `TV-Now-Playing-<version>.zip` from the [latest release](https://github.com/marloxo/tv-now-playing/releases/latest) and unzip it.
@@ -124,7 +136,8 @@ with another can open the other one.
 
 ## Uninstall
 
-Run `scripts/uninstall.sh`. It stops the app and removes it, its login item and its cached icons.
+- Homebrew: `brew uninstall --cask tv-now-playing` (add `--zap` to also remove its settings and icons).
+- Otherwise: run `scripts/uninstall.sh`. It stops the app and removes it, its login item and its cached icons.
 
 ## Development
 
