@@ -1,0 +1,36 @@
+name: Bug report
+description: Something doesn't show or doesn't work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: input
+    id: tv
+    attributes:
+      label: TV model and Android version
+      placeholder: Xiaomi TV Box S, Android 11
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: App playing on the TV
+      placeholder: YouTube, Nuvio, ...
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: TV Now Playing and macOS versions
+      placeholder: 1.0.2 on macOS 27.2
+  - type: textarea
+    id: dump
+    attributes:
+      label: TvMedia dump output
+      description: The output of the `TvMedia dump` command in the README's Development section, while the app is playing.
+      render: text

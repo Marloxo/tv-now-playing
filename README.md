@@ -10,8 +10,11 @@
 ![macOS 27+](https://img.shields.io/badge/macOS-27%2B-black?logo=apple)
 ![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-arm64-black)
 [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Build](https://github.com/marloxo/tv-now-playing/actions/workflows/build.yml/badge.svg)](https://github.com/marloxo/tv-now-playing/actions/workflows/build.yml)
 
-<img src="docs/island.png" width="760" alt="The expanded island under the notch, showing artwork, title, progress and playback controls">
+<img src="docs/demo.gif" width="720" alt="The island growing out of the notch, then pausing, playing and skipping 10 seconds">
+
+<a href="https://github.com/marloxo/tv-now-playing/releases/latest/download/TV-Now-Playing.dmg"><img src="https://img.shields.io/badge/Download%20for%20macOS-TV--Now--Playing.dmg-black?style=for-the-badge&logo=apple" alt="Download for macOS"></a>
 
 </div>
 
@@ -21,6 +24,7 @@ remote for the TV.
 
 <p align="center">
   <img src="docs/notch.png" width="700" alt="The notch showing the TV's artwork and sound bars">
+  <img src="docs/island.png" width="700" alt="The expanded island with artwork, title, progress and playback controls">
 </p>
 
 ## Features
@@ -50,20 +54,30 @@ remote for the TV.
 ### Homebrew
 
 ```
-brew tap marloxo/tap
-brew trust marloxo/tap
 brew install --cask marloxo/tap/tv-now-playing
-open -a "TV Now Playing"
 ```
 
-This also installs adb. Open the app once; after that it starts by itself at every login.
-(`brew trust` is Homebrew's one-time approval for casks from a third-party tap.)
+This also installs adb. Open TV Now Playing once (`open -a "TV Now Playing"`); after that it starts by
+itself at every login.
 
 ### Download
 
-1. Download `TV-Now-Playing-<version>.zip` from the [latest release](https://github.com/marloxo/tv-now-playing/releases/latest) and unzip it.
-2. In Terminal, run `scripts/install.sh` from the unzipped folder. It copies the app to
-   `~/Applications` and starts it at every login.
+1. Download [TV-Now-Playing.dmg](https://github.com/marloxo/tv-now-playing/releases/latest/download/TV-Now-Playing.dmg),
+   open it and drag **TV Now Playing** to **Applications**.
+2. Install adb: `brew install android-platform-tools`
+3. Clear the macOS block (see below), then open TV Now Playing once. After that it starts by itself at
+   every login.
+
+> [!IMPORTANT]
+> The app isn't notarized by Apple (that needs a paid developer account), so macOS blocks a downloaded
+> copy with an "unidentified developer" or "damaged" message. Clear it once with:
+>
+> ```
+> xattr -dr com.apple.quarantine "/Applications/TV Now Playing.app"
+> ```
+>
+> Or open it, dismiss the warning, then go to **System Settings > Privacy & Security** and click
+> **Open Anyway**. Homebrew and the source install do this for you.
 
 ### Build from source
 
@@ -90,6 +104,24 @@ network name:
 defaults write local.tvnowplaying tvName "Living Room TV"
 pkill -f Contents/MacOS/tvnowplaying
 ```
+
+## Usage
+
+- Play something on the TV: the artwork and sound bars appear in the notch.
+- Click the artwork in the notch or in Control Center to expand the island.
+- In the island: play/pause, skip 10 seconds, open the title on the Mac, × to remove it, ⏻ to turn
+  off the TV. Click outside it or press Esc to close it.
+- Your keyboard's play/pause key controls the TV while it is the active Now Playing item.
+
+## Roadmap
+
+- [x] Any app on the TV, with its own artwork and length
+- [x] Expanding island with playback controls
+- [x] Finds the TV by itself, Homebrew install
+- [ ] Volume buttons for the TV in the island
+- [ ] Pick the TV from a menu when there are several
+- [ ] Built-in updates
+- [ ] Settings window (paused timeout, hidden apps)
 
 ## How it works
 
@@ -137,7 +169,8 @@ with another can open the other one.
 ## Uninstall
 
 - Homebrew: `brew uninstall --cask tv-now-playing` (add `--zap` to also remove its settings and icons).
-- Otherwise: run `scripts/uninstall.sh`. It stops the app and removes it, its login item and its cached icons.
+- Otherwise: run [`scripts/uninstall.sh`](scripts/uninstall.sh). It stops the app and removes it (from
+  `/Applications` or `~/Applications`), its login item and its cached icons.
 
 ## Development
 
@@ -146,16 +179,17 @@ with another can open the other one.
 | `mac/TVNowPlaying.swift` | The whole Mac app |
 | `android/TvMedia.java` | The TV-side reader; `android/build.sh` rebuilds `tvmedia.dex` (needs a JDK and the Android SDK) |
 | `mac/icon/` | The icon, drawn in code; `make-icon.sh` rebuilds `AppIcon.icns` |
-| `scripts/` | `build.sh`, `install.sh`, `uninstall.sh`, `release.sh` |
+| `scripts/` | `build.sh`, `install.sh`, `uninstall.sh`, `release.sh` (builds `dist/TV-Now-Playing.dmg`), `update-cask.sh` |
 
-- Try the island without a TV: `open -a "TV Now Playing" --args --demo` (stop the running copy first).
+- Try the island without a TV: `open -a "TV Now Playing" --args --demo` (stop the running copy first);
+  add `--tour` to have it press its own buttons, which is how `docs/demo.gif` was recorded.
 - See what the TV reports: `adb shell CLASSPATH=/data/local/tmp/tvmedia.dex app_process / TvMedia dump`
 - The built `tvmedia.dex` and `AppIcon.icns` are committed, so building the app needs only `swiftc`.
 
 ## Contributing
 
-Issues and pull requests are welcome. Please describe the TV model and app when reporting a bug, and
-include the output of the `TvMedia dump` command above.
+Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). The bug report form asks
+for the TV model, the app and the output of the `TvMedia dump` command above.
 
 ## Credits
 

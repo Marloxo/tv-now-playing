@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.2
+
+- Download is now `TV-Now-Playing.dmg` (drag to Applications) with a fixed name, so
+  `releases/latest/download/TV-Now-Playing.dmg` always gets the newest version.
+- `--demo --tour` plays the island by itself; the README's demo GIF is recorded from it.
+- `scripts/uninstall.sh` also removes a copy in `/Applications`.
+- GitHub Actions build every push and publish the DMG for every tag; bug and feature forms.
+
 ## 1.0.1
 
 - Install with Homebrew: `brew install --cask marloxo/tap/tv-now-playing` (installs adb too).

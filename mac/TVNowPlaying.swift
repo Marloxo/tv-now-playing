@@ -188,6 +188,7 @@ final class Helper: NSObject, NSApplicationDelegate {
     }
 
     /// `--demo`: a sample movie with drawn artwork and no TV, for screenshots and for trying the island.
+    /// `--demo --tour` also opens the island and presses its buttons by itself.
     var demoNow: Now?
     func demo() {
         let img = NSImage(size: NSSize(width: 300, height: 300), flipped: false) { r in
@@ -213,6 +214,15 @@ final class Helper: NSObject, NSApplicationDelegate {
             if n.playing { n.posMs = min(n.durMs, n.posMs + 1000) }
             self.demoNow = n
             self.publish(n)
+        }
+        if CommandLine.arguments.contains("--tour") { // a scripted walk-through, for recording the README demo
+            let steps: [(Double, () -> Void)] = [
+                (2, { if let n = self.last { self.island.open(n) } }),
+                (4.5, { self.send("toggle") }), (6, { self.send("toggle") }),
+                (7, { self.send("skip 10000") }), (8, { self.send("skip 10000") }),
+                (10, { self.island.close() }),
+            ]
+            for (t, step) in steps { DispatchQueue.main.asyncAfter(deadline: .now() + t, execute: step) }
         }
     }
 

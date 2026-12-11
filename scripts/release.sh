@@ -1,16 +1,14 @@
 #!/bin/zsh
-# Builds the app and packs dist/TV-Now-Playing-<version>.zip (app, install and uninstall scripts) for a GitHub release.
+# Builds the app and packs dist/TV-Now-Playing.dmg (the app and an Applications shortcut) for a GitHub release.
+# The file name has no version, so releases/latest/download/TV-Now-Playing.dmg always gets the newest one.
 set -e
 cd ${0:A:h}/..
-version=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" mac/Info.plist)
 app=$(./scripts/build.sh | tail -1)
-stage=$(mktemp -d)/TV-Now-Playing-$version
-mkdir -p $stage/scripts
+stage=$(mktemp -d)
 cp -R "$app" $stage/
-cp scripts/install.sh scripts/uninstall.sh $stage/scripts/
-cp README.md LICENSE $stage/
+ln -s /Applications $stage/Applications
 mkdir -p dist
-rm -f dist/TV-Now-Playing-$version.zip
-(cd ${stage:h} && ditto -c -k --norsrc --noextattr --keepParent TV-Now-Playing-$version $OLDPWD/dist/TV-Now-Playing-$version.zip)
-rm -rf -- ${stage:h}
-shasum -a 256 dist/TV-Now-Playing-$version.zip
+rm -f dist/TV-Now-Playing.dmg
+hdiutil create -quiet -volname "TV Now Playing" -srcfolder $stage -fs HFS+ -format UDZO -ov dist/TV-Now-Playing.dmg
+rm -rf -- $stage
+shasum -a 256 dist/TV-Now-Playing.dmg
