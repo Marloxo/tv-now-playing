@@ -1,0 +1,15 @@
+# Changelog
+
+## 1.0.0
+
+First release.
+
+- Shows what an Android TV plays in the Mac's notch, Control Center and menu bar, for any app on the TV
+  with its own artwork, title and length.
+- Expanding island: progress, play/pause, skip 10 seconds, open on the Mac (Nuvio, IMDb, Trakt,
+  YouTube) and turn off the TV.
+- Media keys and Control Center control the TV.
+- Paused titles stay in the island until removed with × or after 10 minutes.
+- Finds the TV on the network by itself and when its address changes.
+- Spotify is left out: Spotify Connect already shows on the Mac.
+- `--demo` mode to try the island without a TV.

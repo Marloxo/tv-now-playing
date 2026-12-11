@@ -1,0 +1,154 @@
+<div align="center">
+
+<img src="docs/icon.png" width="128" alt="TV Now Playing icon">
+
+# TV Now Playing
+
+**See and control what your Android TV is playing, right in your Mac's notch.**
+
+[![Latest release](https://img.shields.io/github/v/release/marloxo/tv-now-playing?label=release)](https://github.com/marloxo/tv-now-playing/releases/latest)
+![macOS 27+](https://img.shields.io/badge/macOS-27%2B-black?logo=apple)
+![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-arm64-black)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+<img src="docs/island.png" width="760" alt="The expanded island under the notch, showing artwork, title, progress and playback controls">
+
+</div>
+
+When your TV plays something, your Mac shows it the way it shows Spotify or a video in Chrome: in the
+notch, in Control Center and on the media keys. Click the artwork and the island expands into a full
+remote for the TV.
+
+<p align="center">
+  <img src="docs/notch.png" width="700" alt="The notch showing the TV's artwork and sound bars">
+</p>
+
+## Features
+
+- **Any app on the TV:** YouTube, Nuvio, CloudStream and any other app that reports what it plays,
+  with its own artwork, title, episode and real length.
+- **Lives in the notch:** artwork and sound bars in the Dynamic Island, plus Now Playing in Control
+  Center and the menu bar.
+- **Expanding island:** click the artwork for the full view: progress with elapsed and remaining time,
+  play/pause, skip 10 seconds back or forward, and turn off the TV.
+- **Media keys work:** play, pause and skip from the keyboard or Control Center.
+- **Open it on the Mac:** jump to the same title in the Nuvio Mac app, on IMDb or on Trakt (down to the
+  episode), or find the YouTube video.
+- **Stays while paused:** a paused title stays in the island; the × removes it, and it clears itself
+  after 10 minutes paused.
+- **Zero setup on the TV:** nothing to install there. It finds the TV on your network by itself and
+  again when the TV's address changes.
+
+## Requirements
+
+- A Mac with a notch on Apple Silicon, running macOS 27 or later (tested on macOS 27.2)
+- An Android TV, Google TV or Android TV box (tested on a Xiaomi TV Box, Android 11) on the same network
+- adb: `brew install android-platform-tools`
+
+## Install
+
+### Download
+
+1. Download `TV-Now-Playing-<version>.zip` from the [latest release](https://github.com/marloxo/tv-now-playing/releases/latest) and unzip it.
+2. In Terminal, run `scripts/install.sh` from the unzipped folder. It copies the app to
+   `~/Applications` and starts it at every login.
+
+### Build from source
+
+```
+git clone https://github.com/marloxo/tv-now-playing.git
+cd tv-now-playing
+./scripts/install.sh
+```
+
+Needs Xcode or the Command Line Tools (`xcode-select --install`) for `swiftc`.
+
+## Set up the TV
+
+1. Turn on **Developer options**: Settings > Device Preferences > About, then select **Build** 7 times.
+2. In Developer options, turn on **USB debugging** and **Network debugging** (names vary by maker).
+3. Play something. The first time the Mac connects, the TV asks to allow debugging from this computer:
+   choose **Always allow**.
+4. Allow local network access if macOS asks.
+
+It shows up in the notch within a few seconds. With several Android TVs on the network, pick one by its
+network name:
+
+```
+defaults write local.tvnowplaying tvName "Living Room TV"
+pkill -f Contents/MacOS/tvnowplaying
+```
+
+## How it works
+
+```
+Android TV                                   Mac
+┌──────────────────────────┐    adb over    ┌───────────────────────────────┐
+│ TvMedia (app_process)    │ ─── Wi-Fi ───> │ TV Now Playing.app            │
+│ reads media sessions,    │  JSON / sec    │ MPNowPlayingInfoCenter,       │
+│ artwork, length          │ <── commands ─ │ notch island, media keys      │
+└──────────────────────────┘                └───────────────────────────────┘
+```
+
+A small Android program (`android/TvMedia.java`) runs on the TV over adb as the shell user, which may
+read every app's media session. It prints the current title, position, length and artwork once a
+second and takes play, pause and seek commands. The Mac app (`mac/TVNowPlaying.swift`) reads that
+stream and publishes it to macOS Now Playing. The program is copied to the TV's temp folder each time
+the Mac connects; nothing is installed on the TV.
+
+macOS shows an app in the notch only while it outputs audio, so the Mac app plays inaudible noise
+(about -100 dB) while a TV title is shown. That also keeps the Mac from sleeping on its own, which is
+why a paused title clears after 10 minutes.
+
+## Privacy
+
+- The Mac talks to the TV only, over your local network.
+- For movies and shows from video apps, the title is sent to Stremio's public Cinemeta catalog
+  (`v3-cinemeta.strem.io`) to look up its IMDb ID, so the Nuvio, IMDb and Trakt buttons open the right
+  page. Nothing else leaves your network.
+
+## FAQ
+
+**Nothing shows up.** Check `adb connect <tv-ip>:5555` works from Terminal and that the TV allowed
+this Mac. Then restart the app: `pkill -f Contents/MacOS/tvnowplaying`.
+
+**Spotify doesn't show.** On purpose: Spotify Connect already shows TV playback in the Mac's Spotify app.
+
+**The island shows sound bars while paused.** macOS removes a paused item from the notch after a few
+seconds, so the app reports paused titles as playing at speed 0. The expanded island shows the real state.
+
+**Can I see the video itself?** No. Android protects the video layer from screen capture.
+
+**Trakt opened the wrong show.** Trakt links are built from the title, so a show that shares its name
+with another can open the other one.
+
+## Uninstall
+
+Run `scripts/uninstall.sh`. It stops the app and removes it, its login item and its cached icons.
+
+## Development
+
+| Path | What it is |
+|---|---|
+| `mac/TVNowPlaying.swift` | The whole Mac app |
+| `android/TvMedia.java` | The TV-side reader; `android/build.sh` rebuilds `tvmedia.dex` (needs a JDK and the Android SDK) |
+| `mac/icon/` | The icon, drawn in code; `make-icon.sh` rebuilds `AppIcon.icns` |
+| `scripts/` | `build.sh`, `install.sh`, `uninstall.sh`, `release.sh` |
+
+- Try the island without a TV: `open -a "TV Now Playing" --args --demo` (stop the running copy first).
+- See what the TV reports: `adb shell CLASSPATH=/data/local/tmp/tvmedia.dex app_process / TvMedia dump`
+- The built `tvmedia.dex` and `AppIcon.icns` are committed, so building the app needs only `swiftc`.
+
+## Contributing
+
+Issues and pull requests are welcome. Please describe the TV model and app when reporting a bug, and
+include the output of the `TvMedia dump` command above.
+
+## Credits
+
+- The app_process system-context approach comes from [scrcpy](https://github.com/Genymobile/scrcpy).
+- Title lookups use Stremio's public Cinemeta catalog.
+
+## License
+
+[MIT](LICENSE)

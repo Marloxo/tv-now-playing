@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>local.tvnowplaying</string>
+<key>CFBundleName</key><string>TV Now Playing</string>
+<key>CFBundleDisplayName</key><string>TV Now Playing</string>
+<key>CFBundleExecutable</key><string>tvnowplaying</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>LSUIElement</key><true/>
+<key>CFBundleIconFile</key><string>AppIcon</string>
+<key>CFBundleShortVersionString</key><string>1.0.0</string>
+<key>LSMinimumSystemVersion</key><string>27.0</string>
+<key>NSLocalNetworkUsageDescription</key><string>Finds your Android TV on the local network and connects to it over adb.</string>
+<key>NSBonjourServices</key><array><string>_androidtvremote2._tcp</string></array>
+</dict></plist>
