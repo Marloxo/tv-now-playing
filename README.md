@@ -156,6 +156,27 @@ macOS shows an app in the notch only while it outputs audio, so the Mac app play
 (about -100 dB) while a TV title is shown. That also keeps the Mac from sleeping on its own, which is
 why a paused title clears after 10 minutes.
 
+## Limits
+
+- Needs macOS 27 or later on an Apple Silicon Mac with a notch. Tested on one Mac (macOS 27.2) and one
+  TV box (Xiaomi, Android 11).
+- Shows only what an app on the TV reports to Android's media session. An app that doesn't report
+  anything doesn't show up.
+- One TV at a time. With several on the network, choose one with the `defaults write` command above.
+- No video: Android protects the video layer from capture.
+- Not notarized by Apple (that needs a paid developer account); the app is ad-hoc signed.
+- Needs Network debugging switched on on the TV, which any computer you approve can then use. See Security.
+
+## Security
+
+- The Mac connects with adb, which only works for computers you approve on the TV ("Always allow").
+- A small program runs on the TV as the adb shell user, copied to its temp folder each time the Mac
+  connects. It reads media sessions and sends play, pause and seek commands. It installs nothing.
+- Package names the TV reports are checked against a strict pattern before they reach a shell command.
+- The app has no analytics and no accounts. The only outside request is the Cinemeta lookup in Privacy.
+- To revoke access, turn off Network debugging on the TV or choose "Revoke USB debugging authorizations"
+  in Developer options.
+
 ## Privacy
 
 - The Mac talks to the TV only, over your local network.
@@ -167,6 +188,10 @@ why a paused title clears after 10 minutes.
 
 **Nothing shows up.** Check `adb connect <tv-ip>:5555` works from Terminal and that the TV allowed
 this Mac. Then restart the app: `pkill -f Contents/MacOS/tvnowplaying`.
+
+**The notch is empty for the first 20 seconds or so.** On a fresh install the app first has to find the
+TV on your network. Give it about 20 seconds with the TV playing. If it never shows, see "Nothing shows
+up" above.
 
 **Spotify doesn't show.** On purpose: Spotify Connect already shows TV playback in the Mac's Spotify app.
 
@@ -207,6 +232,9 @@ for the TV model, the app and the output of the `TvMedia dump` command above.
 
 - The app_process system-context approach comes from [scrcpy](https://github.com/Genymobile/scrcpy).
 - Title lookups use Stremio's public Cinemeta catalog.
+
+TV Now Playing is not affiliated with or endorsed by Apple, Google, YouTube, Nuvio, Trakt or Stremio.
+Their names and trademarks belong to their owners.
 
 ## License
 
