@@ -162,7 +162,15 @@ final class Helper: NSObject, NSApplicationDelegate {
         on(cmds.changePlaybackPositionCommand) { e in
             "seek \(Int(((e as? MPChangePlaybackPositionCommandEvent)?.positionTime ?? 0) * 1000))"
         }
-        if CommandLine.arguments.contains("--demo") { demo() } else { installLoginItem(); connect() }
+        if CommandLine.arguments.contains("--demo") { demo() } else { quitOtherCopies(); installLoginItem(); connect() }
+    }
+
+    /// The newest copy wins: two copies (Homebrew and a DMG one, say) would fight over the notch and the login item.
+    func quitOtherCopies() {
+        let me = NSRunningApplication.current
+        for other in NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "") where other != me {
+            other.terminate()
+        }
     }
 
     /// Starts the app at every login, and again if it quits, from wherever it is installed (Homebrew or

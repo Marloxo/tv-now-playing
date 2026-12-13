@@ -60,6 +60,16 @@ brew install --cask marloxo/tap/tv-now-playing
 This also installs adb. Open TV Now Playing once (`open -a "TV Now Playing"`); after that it starts by
 itself at every login.
 
+### One command (no macOS warning)
+
+```
+/bin/zsh -c "$(curl -fsSL https://raw.githubusercontent.com/Marloxo/tv-now-playing/main/scripts/get.sh)"
+```
+
+Downloads the latest release, installs it to `/Applications` and starts it. A download made with `curl`
+isn't quarantined, so macOS shows no "unidentified developer" block. Read
+[`scripts/get.sh`](scripts/get.sh) first if you like; it is 15 lines.
+
 ### Download
 
 1. Download [TV-Now-Playing.dmg](https://github.com/marloxo/tv-now-playing/releases/latest/download/TV-Now-Playing.dmg),

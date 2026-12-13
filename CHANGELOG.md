@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3
+
+- Starting a second copy of the app now quits the older one, so Homebrew and DMG installs can't run side by side.
+- `scripts/get.sh`: one-command install that needs no "Open Anyway" step.
+
 ## 1.0.2
 
 - Download is now `TV-Now-Playing.dmg` (drag to Applications) with a fixed name, so
