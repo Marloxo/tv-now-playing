@@ -3,3 +3,5 @@
 build/
 dist/
 tasks/
+# ~/.gitignore's "Icon" rule (for macOS Icon\r files) also matches mac/icon on a case-insensitive disk
+!/mac/icon/
