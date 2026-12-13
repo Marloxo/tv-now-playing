@@ -6,7 +6,7 @@
   `releases/latest/download/TV-Now-Playing.dmg` always gets the newest version.
 - `--demo --tour` plays the island by itself; the README's demo GIF is recorded from it.
 - `scripts/uninstall.sh` also removes a copy in `/Applications`.
-- GitHub Actions build every push and publish the DMG for every tag; bug and feature forms.
+- GitHub Actions check the build on every push; bug and feature forms.
 
 ## 1.0.1
 

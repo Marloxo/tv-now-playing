@@ -18,6 +18,9 @@ Use the bug report form. The most useful thing to include is the output of the `
 ## Releasing (maintainers)
 
 1. Bump `CFBundleShortVersionString` in `mac/Info.plist` and add a CHANGELOG entry.
-2. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`. The Release workflow builds and uploads
-   `TV-Now-Playing.dmg`.
-3. Run `scripts/update-cask.sh` to point the Homebrew cask at it.
+2. Build the DMG on your Mac: `./scripts/release.sh`. It must be built here, not on GitHub Actions: the
+   hosted runners only have the macOS 26 SDK, and an app linked against it renders as a black box on
+   macOS 27.
+3. Tag, push and publish: `git tag -s vX.Y.Z -m X.Y.Z && git push origin vX.Y.Z`, then
+   `gh release create vX.Y.Z dist/TV-Now-Playing.dmg --title vX.Y.Z --notes-file <notes>`.
+4. Run `scripts/update-cask.sh` to point the Homebrew cask at it.
