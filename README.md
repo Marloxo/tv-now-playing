@@ -68,7 +68,7 @@ itself at every login.
 
 Downloads the latest release, installs it to `/Applications` and starts it. A download made with `curl`
 isn't quarantined, so macOS shows no "unidentified developer" block. Read
-[`scripts/get.sh`](scripts/get.sh) first if you like; it is 15 lines.
+[`scripts/get.sh`](scripts/get.sh) first if you like; it is short.
 
 ### Download
 
