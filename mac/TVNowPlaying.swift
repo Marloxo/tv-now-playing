@@ -124,7 +124,7 @@ final class Helper: NSObject, NSApplicationDelegate {
             return noErr
         }
         e.attach(noise)
-        try? e.connectNode(noise, to: e.mainMixerNode, format: fmt)
+        e.connect(noise, to: e.mainMixerNode, format: fmt)
         return e
     }()
 
