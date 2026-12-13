@@ -22,5 +22,6 @@ Use the bug report form. The most useful thing to include is the output of the `
    hosted runners only have the macOS 26 SDK, and an app linked against it renders as a black box on
    macOS 27.
 3. Tag, push and publish: `git tag -s vX.Y.Z -m X.Y.Z && git push origin vX.Y.Z`, then
-   `gh release create vX.Y.Z dist/TV-Now-Playing.dmg --title vX.Y.Z --notes-file <notes>`.
+   `gh release create vX.Y.Z dist/TV-Now-Playing.dmg --title vX.Y.Z --notes-file <notes>`. End the notes with
+   ``SHA-256 of `TV-Now-Playing.dmg`: `<hash>` ``, the hash `release.sh` prints.
 4. Run `scripts/update-cask.sh` to point the Homebrew cask at it.

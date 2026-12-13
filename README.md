@@ -75,7 +75,9 @@ isn't quarantined, so macOS shows no "unidentified developer" block. Read
 1. Download [TV-Now-Playing.dmg](https://github.com/marloxo/tv-now-playing/releases/latest/download/TV-Now-Playing.dmg),
    open it and drag **TV Now Playing** to **Applications**.
 2. Install adb: `brew install android-platform-tools`
-3. Clear the macOS block (see below), then open TV Now Playing once. After that it starts by itself at
+3. Optional: check the download with `shasum -a 256 TV-Now-Playing.dmg`; the hash is at the end of the
+   release notes.
+4. Clear the macOS block (see below), then open TV Now Playing once. After that it starts by itself at
    every login.
 
 > [!IMPORTANT]
